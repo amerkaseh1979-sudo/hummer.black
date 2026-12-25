@@ -1,0 +1,1130 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HUMMER BLACK | متجر ملابس الفليس الرجالية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        hb: {
+                            black: '#0a0a0a',
+                            surface: '#141414',
+                            card: '#1a1a1a',
+                            border: '#262626',
+                            silver: '#a3a3a3',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            scroll-behavior: smooth;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Smooth Drawer Animations */
+        .drawer-backdrop { transition: opacity 0.3s ease; }
+        .drawer-panel { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body class="bg-hb-black text-white antialiased selection:bg-white selection:text-black">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+    <!-- Custom Confirm Modal (No native confirm/alert) -->
+    <div id="confirm-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-hb-surface border border-hb-border rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 id="confirm-title" class="text-lg font-bold mb-2">تأكيد الإجراء</h3>
+            <p id="confirm-msg" class="text-sm text-hb-silver mb-6">هل أنت متأكد من المتابعة؟</p>
+            <div class="flex gap-3 justify-end">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold border border-hb-border hover:bg-white/5 transition">إلغاء</button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white transition">حذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-40 bg-hb-black/85 backdrop-blur-md border-b border-hb-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white text-black flex items-center justify-center font-black text-lg tracking-tighter group-hover:scale-105 transition">
+                    HB
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="font-black text-base sm:text-lg tracking-[0.15em] uppercase">HUMMER</span>
+                    <span class="text-[10px] sm:text-xs font-semibold text-hb-silver tracking-[0.35em] uppercase mt-0.5">BLACK</span>
+                </div>
+            </a>
+
+            <!-- Desktop Category Pills -->
+            <nav class="hidden md:flex items-center gap-2 bg-hb-surface p-1.5 rounded-full border border-hb-border">
+                <button data-cat="all" class="cat-pill active px-5 py-1.5 rounded-full text-sm font-bold transition bg-white text-black">الكل</button>
+                <button data-cat="hoodies" class="cat-pill px-5 py-1.5 rounded-full text-sm font-semibold text-hb-silver hover:text-white transition">هوديات</button>
+                <button data-cat="sweatshirts" class="cat-pill px-5 py-1.5 rounded-full text-sm font-semibold text-hb-silver hover:text-white transition">بلوزات فليس</button>
+                <button data-cat="pajamas" class="cat-pill px-5 py-1.5 rounded-full text-sm font-semibold text-hb-silver hover:text-white transition">بيجامات</button>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Admin Lock Icon -->
+                <button id="open-admin-btn" title="لوحة الإدارة" class="w-10 h-10 rounded-xl bg-hb-surface border border-hb-border hover:border-white/40 flex items-center justify-center text-hb-silver hover:text-white transition">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </button>
+                <!-- Cart Button -->
+                <button id="open-cart-btn" class="relative h-10 px-3.5 sm:px-4 rounded-xl bg-white text-black hover:bg-neutral-200 flex items-center gap-2 font-bold text-sm transition">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">السلة</span>
+                    <span id="cart-badge" class="w-5 h-5 rounded-full bg-black text-white text-xs flex items-center justify-center font-bold">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Category Pills -->
+        <div class="md:hidden border-t border-hb-border/60 bg-hb-black/95 overflow-x-auto no-scrollbar">
+            <div class="flex items-center gap-2 px-4 py-2.5 min-w-max">
+                <button data-cat="all" class="cat-pill active px-4 py-1.5 rounded-full text-xs font-bold transition bg-white text-black">الكل</button>
+                <button data-cat="hoodies" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-hb-surface border border-hb-border text-hb-silver transition">هوديات</button>
+                <button data-cat="sweatshirts" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-hb-surface border border-hb-border text-hb-silver transition">بلوزات فليس</button>
+                <button data-cat="pajamas" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold bg-hb-surface border border-hb-border text-hb-silver transition">بيجامات</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Storefront Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden border-b border-hb-border bg-gradient-to-b from-hb-surface via-hb-black to-hb-black">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.06)_0%,_transparent_60%)] pointer-events-none"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-24 relative z-10 text-center">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-hb-silver mb-6">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    تشكيلة الفليس الرجالية الفاخرة
+                </div>
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight mb-4">
+                    <span class="block text-white">HUMMER BLACK</span>
+                    <span class="block text-xl sm:text-3xl font-bold text-hb-silver mt-2">أناقة الأسود. دفء الفليس الثقيل.</span>
+                </h1>
+                <p class="max-w-xl mx-auto text-sm sm:text-base text-hb-silver/90 leading-relaxed mb-8">
+                    هوديات، بلوزات فليس، وبيجامات رجالية بخامات عالية الجودة وتصاميم مريحة تلائم إطلالتك اليومية. اطلب الآن مباشرة عبر واتساب.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <a href="#products-section" class="px-7 py-3.5 rounded-xl bg-white text-black font-bold text-sm hover:bg-neutral-200 transition flex items-center gap-2">
+                        <span>تصفّح المنتجات</span>
+                        <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                    </a>
+                    <a href="https://wa.me/963993220704" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-xl bg-hb-surface border border-hb-border text-white font-semibold text-sm hover:border-white/40 transition flex items-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400"></i>
+                        <span>تواصل عبر واتساب</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 min-h-[50vh]">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h2 id="section-title" class="text-2xl sm:text-3xl font-extrabold">جميع المنتجات</h2>
+                    <p id="products-count" class="text-sm text-hb-silver mt-1">جاري تحميل التشكيلة...</p>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="products-loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-hb-surface border border-hb-border rounded-2xl h-96 animate-pulse"></div>
+                <div class="bg-hb-surface border border-hb-border rounded-2xl h-96 animate-pulse hidden sm:block"></div>
+                <div class="bg-hb-surface border border-hb-border rounded-2xl h-96 animate-pulse hidden lg:block"></div>
+            </div>
+
+            <!-- Products Grid -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 hidden"></div>
+
+            <!-- Empty State -->
+            <div id="products-empty" class="hidden text-center py-20 bg-hb-surface border border-hb-border rounded-2xl">
+                <i data-lucide="package-open" class="w-12 h-12 text-hb-silver mx-auto mb-3 opacity-60"></i>
+                <h3 class="text-lg font-bold mb-1">لا توجد منتجات في هذا القسم حالياً</h3>
+                <p class="text-sm text-hb-silver">يمكنك إضافة منتجات جديدة من خلال لوحة الإدارة.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-hb-border bg-hb-surface mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                <!-- Brand -->
+                <div>
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center font-black text-base">HB</div>
+                        <span class="font-black text-lg tracking-[0.15em]">HUMMER BLACK</span>
+                    </div>
+                    <p class="text-sm text-hb-silver leading-relaxed max-w-xs">
+                        براند متخصص بملابس الفليس الرجالية الفاخرة. جودة عالية، تصميم عصري داكن، وطلب مباشر عبر واتساب.
+                    </p>
+                </div>
+
+                <!-- WhatsApp Contacts -->
+                <div>
+                    <h4 class="font-bold text-sm text-white mb-4">اطلب أو استفسر عبر واتساب</h4>
+                    <div class="flex flex-col gap-2.5">
+                        <a href="https://wa.me/963993220704" target="_blank" rel="noopener" class="inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-hb-card border border-hb-border hover:border-emerald-500/50 transition text-sm">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i>
+                                <span dir="ltr" class="font-bold">0993 220 704</span>
+                            </span>
+                            <span class="text-xs text-emerald-400 font-semibold">واتساب</span>
+                        </a>
+                        <a href="https://wa.me/963958033898" target="_blank" rel="noopener" class="inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-hb-card border border-hb-border hover:border-emerald-500/50 transition text-sm">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i>
+                                <span dir="ltr" class="font-bold">0958 033 898</span>
+                            </span>
+                            <span class="text-xs text-emerald-400 font-semibold">واتساب</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Social -->
+                <div>
+                    <h4 class="font-bold text-sm text-white mb-4">تابعنا على إنستغرام</h4>
+                    <a href="https://instagram.com/hummer.black1" target="_blank" rel="noopener" class="inline-flex items-center gap-3 px-4 py-3 rounded-xl bg-hb-card border border-hb-border hover:border-white/40 transition w-full sm:w-auto">
+                        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-yellow-500 via-pink-500 to-purple-600 flex items-center justify-center text-white">
+                            <i data-lucide="instagram" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-right">
+                            <div dir="ltr" class="font-bold text-sm">@hummer.black1</div>
+                            <div class="text-xs text-hb-silver">أحدث الموديلات والعروض</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="border-t border-hb-border mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-hb-silver">
+                <p>© <span id="year"></span> HUMMER BLACK. جميع الحقوق محفوظة.</p>
+                <p>مصمم للهواتف وأجهزة الكمبيوتر • الطلب المباشر عبر WhatsApp</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Slide-over Shopping Cart Drawer -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div id="cart-backdrop" class="drawer-backdrop absolute inset-0 bg-black/75 backdrop-blur-sm opacity-0"></div>
+        <div id="cart-panel" class="drawer-panel absolute top-0 left-0 h-full w-full max-w-md bg-hb-surface border-r border-hb-border flex flex-col shadow-2xl -translate-x-full">
+            <!-- Header -->
+            <div class="p-5 border-b border-hb-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <h3 class="text-lg font-bold">سلة المشتريات</h3>
+                </div>
+                <button id="close-cart-btn" class="w-9 h-9 rounded-xl bg-hb-card border border-hb-border flex items-center justify-center hover:border-white/40 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+            <!-- Checkout Form Footer -->
+            <div id="cart-footer" class="border-t border-hb-border p-5 bg-hb-black/60 space-y-4">
+                <div class="flex items-center justify-between text-base">
+                    <span class="text-hb-silver font-semibold">الإجمالي التقريبي:</span>
+                    <span id="cart-total" class="text-xl font-black text-white">0 ل.س</span>
+                </div>
+
+                <!-- Customer Info -->
+                <div class="space-y-2.5 pt-2 border-t border-hb-border/60">
+                    <input id="cust-name" type="text" placeholder="الاسم الكامل *" class="w-full px-3.5 py-2.5 rounded-xl bg-hb-card border border-hb-border text-sm focus:outline-none focus:border-white/50">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input id="cust-phone" type="tel" dir="ltr" placeholder="رقم الهاتف *" class="w-full px-3.5 py-2.5 rounded-xl bg-hb-card border border-hb-border text-sm text-right focus:outline-none focus:border-white/50">
+                        <select id="wa-target-number" class="w-full px-3 py-2.5 rounded-xl bg-hb-card border border-hb-border text-sm focus:outline-none focus:border-white/50">
+                            <option value="963993220704">واتساب 1: 0993220704</option>
+                            <option value="963958033898">واتساب 2: 0958033898</option>
+                        </select>
+                    </div>
+                    <input id="cust-address" type="text" placeholder="العنوان / المدينة *" class="w-full px-3.5 py-2.5 rounded-xl bg-hb-card border border-hb-border text-sm focus:outline-none focus:border-white/50">
+                </div>
+
+                <button id="checkout-wa-btn" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span>إتمام الطلب عبر واتساب</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md">
+        <div class="bg-hb-surface border border-hb-border rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Admin Header -->
+            <div class="px-5 py-4 border-b border-hb-border flex items-center justify-between bg-hb-black/50">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-white text-black flex items-center justify-center font-black text-xs">HB</div>
+                    <div>
+                        <h3 class="font-bold text-base leading-tight">لوحة إدارة HUMMER BLACK</h3>
+                        <p id="admin-status-text" class="text-[11px] text-hb-silver">تحكم كامل بالمنتجات مباشرة</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="admin-logout-btn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-hb-border text-red-400 hover:bg-red-500/10 transition">
+                        تسجيل خروج
+                    </button>
+                    <button id="close-admin-btn" class="w-9 h-9 rounded-xl bg-hb-card border border-hb-border flex items-center justify-center hover:border-white/40 transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Body -->
+            <div class="flex-1 overflow-y-auto p-5">
+                <!-- Auth View (Login / Sign Up) -->
+                <div id="admin-auth-view" class="max-w-sm mx-auto py-8 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-hb-card border border-hb-border flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-1">دخول الإدارة</h4>
+                    <p class="text-xs text-hb-silver mb-6">سجّل الدخول لإضافة أو تعديل أو حذف المنتجات مباشرة من الموقع.</p>
+
+                    <form id="admin-login-form" class="space-y-3 text-right">
+                        <input id="admin-email" type="email" required placeholder="البريد الإلكتروني" class="w-full px-4 py-3 rounded-xl bg-hb-card border border-hb-border text-sm focus:outline-none focus:border-white">
+                        <input id="admin-password" type="password" required placeholder="كلمة المرور" class="w-full px-4 py-3 rounded-xl bg-hb-card border border-hb-border text-sm focus:outline-none focus:border-white">
+                        <button type="submit" class="w-full py-3 rounded-xl bg-white text-black font-bold text-sm hover:bg-neutral-200 transition">
+                            تسجيل الدخول
+                        </button>
+                    </form>
+
+                    <div class="my-4 flex items-center gap-3">
+                        <div class="flex-1 h-px bg-hb-border"></div>
+                        <span class="text-xs text-hb-silver">أو</span>
+                        <div class="flex-1 h-px bg-hb-border"></div>
+                    </div>
+
+                    <button id="admin-google-btn" class="w-full py-3 rounded-xl bg-hb-card border border-hb-border hover:border-white/40 text-sm font-semibold flex items-center justify-center gap-2 transition">
+                        <i data-lucide="chrome" class="w-4 h-4"></i>
+                        <span>الدخول بحساب Google</span>
+                    </button>
+                </div>
+
+                <!-- Dashboard View (CRUD) -->
+                <div id="admin-dashboard-view" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Add / Edit Form -->
+                    <div class="lg:col-span-5 bg-hb-card border border-hb-border rounded-2xl p-4 sm:p-5 h-fit">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 id="form-title" class="font-bold text-base">إضافة منتج جديد</h4>
+                            <button id="reset-form-btn" type="button" class="hidden text-xs text-hb-silver hover:text-white underline">إلغاء التعديل</button>
+                        </div>
+
+                        <form id="product-form" class="space-y-3.5">
+                            <input type="hidden" id="edit-product-id">
+
+                            <div>
+                                <label class="block text-xs text-hb-silver mb-1">اسم المنتج *</label>
+                                <input id="prod-name" type="text" required placeholder="مثال: بلوز فليس رجالي - أسود" class="w-full px-3.5 py-2.5 rounded-xl bg-hb-black border border-hb-border text-sm focus:outline-none focus:border-white">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-hb-silver mb-1">القسم *</label>
+                                    <select id="prod-category" class="w-full px-3 py-2.5 rounded-xl bg-hb-black border border-hb-border text-sm focus:outline-none focus:border-white">
+                                        <option value="hoodies">هوديات</option>
+                                        <option value="sweatshirts">بلوزات فليس</option>
+                                        <option value="pajamas">بيجامات</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-hb-silver mb-1">السعر (ل.س) *</label>
+                                    <input id="prod-price" type="number" min="0" required placeholder="250000" class="w-full px-3.5 py-2.5 rounded-xl bg-hb-black border border-hb-border text-sm focus:outline-none focus:border-white">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-hb-silver mb-1">شارة (اختياري)</label>
+                                    <input id="prod-badge" type="text" placeholder="مثال: جديد / الأكثر مبيعاً" class="w-full px-3.5 py-2.5 rounded-xl bg-hb-black border border-hb-border text-sm focus:outline-none focus:border-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-hb-silver mb-1">وصف قصير</label>
+                                    <input id="prod-note" type="text" placeholder="فليس ثقيل عالي الجودة" class="w-full px-3.5 py-2.5 rounded-xl bg-hb-black border border-hb-border text-sm focus:outline-none focus:border-white">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-hb-silver mb-1.5">المقاسات المتوفرة</label>
+                                <div class="flex flex-wrap gap-2">
+                                    <label class="cursor-pointer"><input type="checkbox" name="prod-size" value="S" checked class="sr-only peer"><span class="px-3 py-1.5 rounded-lg border border-hb-border bg-hb-black text-xs font-bold peer-checked:bg-white peer-checked:text-black transition block">S</span></label>
+                                    <label class="cursor-pointer"><input type="checkbox" name="prod-size" value="M" checked class="sr-only peer"><span class="px-3 py-1.5 rounded-lg border border-hb-border bg-hb-black text-xs font-bold peer-checked:bg-white peer-checked:text-black transition block">M</span></label>
+                                    <label class="cursor-pointer"><input type="checkbox" name="prod-size" value="L" checked class="sr-only peer"><span class="px-3 py-1.5 rounded-lg border border-hb-border bg-hb-black text-xs font-bold peer-checked:bg-white peer-checked:text-black transition block">L</span></label>
+                                    <label class="cursor-pointer"><input type="checkbox" name="prod-size" value="XL" checked class="sr-only peer"><span class="px-3 py-1.5 rounded-lg border border-hb-border bg-hb-black text-xs font-bold peer-checked:bg-white peer-checked:text-black transition block">XL</span></label>
+                                    <label class="cursor-pointer"><input type="checkbox" name="prod-size" value="XXL" checked class="sr-only peer"><span class="px-3 py-1.5 rounded-lg border border-hb-border bg-hb-black text-xs font-bold peer-checked:bg-white peer-checked:text-black transition block">XXL</span></label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs text-hb-silver mb-1">صورة المنتج (رابط أو رفع من جهازك)</label>
+                                <input id="prod-image-url" type="url" dir="ltr" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-hb-black border border-hb-border text-xs mb-2 text-right focus:outline-none focus:border-white">
+                                <label class="flex items-center justify-center gap-2 w-full px-3 py-2.5 rounded-xl border border-dashed border-hb-border hover:border-white/50 bg-hb-black/50 cursor-pointer text-xs text-hb-silver hover:text-white transition">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span id="upload-label">اختر صورة من الموبايل / الكمبيوتر</span>
+                                    <input id="prod-image-file" type="file" accept="image/*" class="hidden">
+                                </label>
+                                <div id="image-preview-wrap" class="hidden mt-2 relative rounded-xl overflow-hidden border border-hb-border h-28 bg-black">
+                                    <img id="image-preview" src="" alt="Preview" class="w-full h-full object-cover">
+                                    <button id="clear-image-btn" type="button" class="absolute top-1.5 left-1.5 w-6 h-6 rounded-full bg-black/80 text-white flex items-center justify-center text-xs hover:bg-red-600 transition">✕</button>
+                                </div>
+                            </div>
+
+                            <button id="save-product-btn" type="submit" class="w-full py-3 rounded-xl bg-white text-black font-bold text-sm hover:bg-neutral-200 transition flex items-center justify-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span>حفظ المنتج</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Existing Products List -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-base">المنتجات الحالية (<span id="admin-prod-count">0</span>)</h4>
+                        </div>
+                        <div id="admin-products-list" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            signInWithEmailAndPassword,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            onSnapshot,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            doc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Setup Copyright Year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Firebase Initialization (using environment config)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const productsCol = collection(db, 'artifacts', appId, 'public', 'data', 'products');
+
+        // App State
+        let currentUser = null;
+        let isAdminLoggedIn = false;
+        let allProducts = [];
+        let activeCategory = 'all';
+        let cart = [];
+        let uploadedImageDataUrl = '';
+        let seededOnce = false;
+
+        // Default Seed Products (if Firestore is empty)
+        const DEFAULT_PRODUCTS = [
+            {
+                name: 'هودي فليس أسود - كلاسيك',
+                category: 'hoodies',
+                note: 'قماش فليس ثقيل عالي الجودة ومريح للشتاء',
+                price: 280000,
+                badge: 'الأكثر مبيعاً',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                imageUrl: '',
+                createdAt: Date.now() - 3000
+            },
+            {
+                name: 'بلوز فليس رجالي - أسود مطفي',
+                category: 'sweatshirts',
+                note: 'تصميم بسيط وعصري مناسب للإطلالة اليومية',
+                price: 220000,
+                badge: 'جديد',
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                imageUrl: '',
+                createdAt: Date.now() - 2000
+            },
+            {
+                name: 'هودي كلاسيك بسحاب - أسود',
+                category: 'hoodies',
+                note: 'سحاب متين مع قبعة مبطنة وجيوب أمامية',
+                price: 310000,
+                badge: '',
+                sizes: ['M', 'L', 'XL', 'XXL'],
+                imageUrl: '',
+                createdAt: Date.now() - 1000
+            },
+            {
+                name: 'بيجاما فليس رجالية كاملة - أسود',
+                category: 'pajamas',
+                note: 'طقم مريح جداً ودافئ بخامة قطن فليس ناعمة',
+                price: 380000,
+                badge: 'عرض خاص',
+                sizes: ['M', 'L', 'XL', 'XXL'],
+                imageUrl: '',
+                createdAt: Date.now()
+            }
+        ];
+
+        const CATEGORY_LABELS = {
+            all: 'جميع المنتجات',
+            hoodies: 'هوديات',
+            sweatshirts: 'بلوزات فليس',
+            pajamas: 'بيجامات'
+        };
+
+        // Helpers
+        function formatPrice(num) {
+            return Number(num || 0).toLocaleString('en-US') + ' ل.س';
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-red-600' : type === 'info' ? 'bg-hb-surface border border-hb-border' : 'bg-white text-black';
+            el.className = `${bg} px-4 py-3 rounded-xl shadow-2xl text-sm font-bold flex items-center gap-2 justify-center transition-all duration-300 pointer-events-auto`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function customConfirm(title, message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-msg').textContent = message;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                const cleanup = (result) => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    okBtn.removeEventListener('click', onOk);
+                    cancelBtn.removeEventListener('click', onCancel);
+                    resolve(result);
+                };
+                const onOk = () => cleanup(true);
+                const onCancel = () => cleanup(false);
+
+                const okBtn = document.getElementById('confirm-ok-btn');
+                const cancelBtn = document.getElementById('confirm-cancel-btn');
+                okBtn.addEventListener('click', onOk);
+                cancelBtn.addEventListener('click', onCancel);
+            });
+        }
+
+        // Render Storefront Grid
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const loading = document.getElementById('products-loading');
+            const empty = document.getElementById('products-empty');
+            const countEl = document.getElementById('products-count');
+            const titleEl = document.getElementById('section-title');
+
+            loading.classList.add('hidden');
+            titleEl.textContent = CATEGORY_LABELS[activeCategory] || 'جميع المنتجات';
+
+            const filtered = activeCategory === 'all'
+                ? allProducts
+                : allProducts.filter(p => p.category === activeCategory);
+
+            countEl.textContent = `${filtered.length} منتج متوفر`;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.classList.remove('hidden');
+            grid.innerHTML = '';
+
+            filtered.forEach(prod => {
+                const sizes = Array.isArray(prod.sizes) && prod.sizes.length ? prod.sizes : ['M', 'L', 'XL'];
+                const card = document.createElement('div');
+                card.className = 'bg-hb-surface border border-hb-border rounded-2xl overflow-hidden flex flex-col hover:border-white/25 transition group';
+                card.innerHTML = `
+                    <div class="relative aspect-[4/4] bg-[#121212] overflow-hidden flex items-center justify-center">
+                        ${prod.imageUrl
+                            ? `<img src="${prod.imageUrl}" alt="${prod.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                               <div class="hidden w-full h-full flex-col items-center justify-center bg-gradient-to-br from-[#1c1c1c] to-[#0a0a0a] p-6 text-center">
+                                   <span class="font-black text-2xl tracking-[0.2em] text-white/20">HUMMER</span>
+                                   <span class="text-xs tracking-[0.4em] text-white/15 mt-1">BLACK</span>
+                               </div>`
+                            : `<div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#1e1e1e] to-[#0b0b0b] p-6 text-center">
+                                   <div class="w-16 h-16 rounded-2xl border border-white/10 bg-white/5 flex items-center justify-center font-black text-xl tracking-tighter text-white/40 mb-3">HB</div>
+                                   <span class="font-black text-xl tracking-[0.2em] text-white/25">HUMMER</span>
+                                   <span class="text-[10px] tracking-[0.45em] text-white/20 mt-1">BLACK APPAREL</span>
+                               </div>`
+                        }
+                        ${prod.badge ? `<span class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white text-black text-[11px] font-bold shadow">${prod.badge}</span>` : ''}
+                        <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur text-[10px] text-hb-silver border border-white/10">
+                            ${CATEGORY_LABELS[prod.category] || 'ملابس'}
+                        </span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col">
+                        <h3 class="font-bold text-base sm:text-lg text-white leading-snug mb-1">${prod.name}</h3>
+                        <p class="text-xs text-hb-silver mb-4 line-clamp-2">${prod.note || 'خامة فليس ممتازة بتصميم عصري.'}</p>
+
+                        <div class="mt-auto space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-lg font-black text-white">${formatPrice(prod.price)}</span>
+                            </div>
+
+                            <!-- Size Selector -->
+                            <div>
+                                <div class="text-[11px] text-hb-silver mb-1.5">اختر المقاس:</div>
+                                <div class="flex flex-wrap gap-1.5 size-group">
+                                    ${sizes.map((s, idx) => `
+                                        <button type="button" data-size="${s}" class="size-btn px-3 py-1 rounded-lg text-xs font-bold border transition ${idx === 0 ? 'bg-white text-black border-white' : 'bg-hb-card text-hb-silver border-hb-border hover:border-white/40'}">${s}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <button type="button" class="add-to-cart-btn w-full py-3 rounded-xl bg-white text-black hover:bg-neutral-200 font-bold text-sm transition flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                <span>أضف إلى السلة</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Size selection handler
+                let selectedSize = sizes[0];
+                card.querySelectorAll('.size-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        selectedSize = btn.dataset.size;
+                        card.querySelectorAll('.size-btn').forEach(b => {
+                            b.className = 'size-btn px-3 py-1 rounded-lg text-xs font-bold border transition bg-hb-card text-hb-silver border-hb-border hover:border-white/40';
+                        });
+                        btn.className = 'size-btn px-3 py-1 rounded-lg text-xs font-bold border transition bg-white text-black border-white';
+                    });
+                });
+
+                // Add to Cart handler
+                card.querySelector('.add-to-cart-btn').addEventListener('click', () => {
+                    addToCart(prod, selectedSize);
+                });
+
+                grid.appendChild(card);
+            });
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // Render Admin Products List
+        function renderAdminProducts() {
+            const list = document.getElementById('admin-products-list');
+            document.getElementById('admin-prod-count').textContent = allProducts.length;
+            list.innerHTML = '';
+
+            if (allProducts.length === 0) {
+                list.innerHTML = `<div class="p-8 text-center text-sm text-hb-silver border border-dashed border-hb-border rounded-xl">لا توجد منتجات حالياً. أضف أول منتج من النموذج.</div>`;
+                return;
+            }
+
+            allProducts.forEach(prod => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3 p-3 rounded-xl bg-hb-card border border-hb-border';
+                row.innerHTML = `
+                    <div class="w-14 h-14 rounded-lg bg-hb-black border border-hb-border overflow-hidden shrink-0 flex items-center justify-center">
+                        ${prod.imageUrl
+                            ? `<img src="${prod.imageUrl}" class="w-full h-full object-cover" alt="">`
+                            : `<span class="text-xs font-black text-white/30">HB</span>`
+                        }
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-sm truncate">${prod.name}</div>
+                        <div class="text-xs text-hb-silver flex items-center gap-2 mt-0.5">
+                            <span>${CATEGORY_LABELS[prod.category] || prod.category}</span>
+                            <span>•</span>
+                            <span class="text-white font-semibold">${formatPrice(prod.price)}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" class="edit-btn px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold transition">تعديل</button>
+                        <button type="button" class="del-btn px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-400 hover:text-white text-xs font-bold transition">حذف</button>
+                    </div>
+                `;
+
+                row.querySelector('.edit-btn').addEventListener('click', () => loadProductIntoForm(prod));
+                row.querySelector('.del-btn').addEventListener('click', () => handleDeleteProduct(prod.id, prod.name));
+                list.appendChild(row);
+            });
+        }
+
+        // Cart Functions
+        function addToCart(product, size) {
+            const key = `${product.id}_${size}`;
+            const existing = cart.find(item => item.key === key);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    key,
+                    id: product.id,
+                    name: product.name,
+                    price: Number(product.price),
+                    size,
+                    imageUrl: product.imageUrl || '',
+                    qty: 1
+                });
+            }
+            updateCartUI();
+            showToast(`تمت إضافة "${product.name}" (مقاس ${size}) للسلة`);
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total');
+
+            const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+            const totalPrice = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+
+            badge.textContent = totalQty;
+            totalEl.textContent = formatPrice(totalPrice);
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12 text-hb-silver">
+                        <i data-lucide="shopping-bag" class="w-12 h-12 mb-3 opacity-40"></i>
+                        <p class="font-bold text-white mb-1">السلة فارغة</p>
+                        <p class="text-xs">اختر منتجاتك المفضلة وأضفها للسلة</p>
+                    </div>
+                `;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = '';
+            cart.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'flex items-center gap-3 p-3 rounded-xl bg-hb-card border border-hb-border';
+                el.innerHTML = `
+                    <div class="w-14 h-14 rounded-lg bg-hb-black border border-hb-border overflow-hidden shrink-0 flex items-center justify-center">
+                        ${item.imageUrl ? `<img src="${item.imageUrl}" class="w-full h-full object-cover">` : `<span class="text-xs font-black text-white/30">HB</span>`}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-sm truncate">${item.name}</div>
+                        <div class="text-xs text-hb-silver mt-0.5">المقاس: <span class="text-white font-bold">${item.size}</span></div>
+                        <div class="text-xs font-bold text-white mt-1">${formatPrice(item.price * item.qty)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" class="qty-minus w-7 h-7 rounded-lg bg-hb-black border border-hb-border flex items-center justify-center hover:border-white/40 text-sm font-bold">-</button>
+                        <span class="w-6 text-center text-sm font-bold">${item.qty}</span>
+                        <button type="button" class="qty-plus w-7 h-7 rounded-lg bg-hb-black border border-hb-border flex items-center justify-center hover:border-white/40 text-sm font-bold">+</button>
+                    </div>
+                `;
+                el.querySelector('.qty-minus').addEventListener('click', () => {
+                    if (item.qty > 1) item.qty -= 1;
+                    else cart = cart.filter(c => c.key !== item.key);
+                    updateCartUI();
+                });
+                el.querySelector('.qty-plus').addEventListener('click', () => {
+                    item.qty += 1;
+                    updateCartUI();
+                });
+                container.appendChild(el);
+            });
+        }
+
+        // Checkout via WhatsApp
+        document.getElementById('checkout-wa-btn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                showToast('السلة فارغة، أضف منتجاً أولاً', 'error');
+                return;
+            }
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const targetWa = document.getElementById('wa-target-number').value;
+
+            if (!name || !phone || !address) {
+                showToast('يرجى إدخال الاسم ورقم الهاتف والعنوان', 'error');
+                return;
+            }
+
+            const totalPrice = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+            const itemsText = cart.map((item, idx) =>
+                `${idx + 1}. ${item.name} | مقاس: ${item.size} | الكمية: ${item.qty} | السعر: ${formatPrice(item.price * item.qty)}`
+            ).join('\n');
+
+            const message =
+`مرحباً HUMMER BLACK، أود تأكيد طلب جديد:
+------------------------
+${itemsText}
+------------------------
+الإجمالي: ${formatPrice(totalPrice)}
+------------------------
+الاسم: ${name}
+الهاتف: ${phone}
+العنوان: ${address}`;
+
+            const url = `https://wa.me/${targetWa}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        });
+
+        // Category Filter Handlers
+        document.querySelectorAll('.cat-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                activeCategory = pill.dataset.cat;
+                document.querySelectorAll('.cat-pill').forEach(p => {
+                    const isActive = p.dataset.cat === activeCategory;
+                    if (isActive) {
+                        p.className = 'cat-pill active px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-white text-black';
+                    } else {
+                        p.className = 'cat-pill px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-hb-surface md:bg-transparent border border-hb-border md:border-transparent text-hb-silver hover:text-white transition';
+                    }
+                });
+                renderProducts();
+            });
+        });
+
+        // Cart Drawer Toggle
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartBackdrop = document.getElementById('cart-backdrop');
+        const cartPanel = document.getElementById('cart-panel');
+
+        function openCart() {
+            cartDrawer.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                cartBackdrop.classList.remove('opacity-0');
+                cartPanel.classList.remove('-translate-x-full');
+            });
+        }
+        function closeCart() {
+            cartBackdrop.classList.add('opacity-0');
+            cartPanel.classList.add('-translate-x-full');
+            setTimeout(() => cartDrawer.classList.add('hidden'), 300);
+        }
+        document.getElementById('open-cart-btn').addEventListener('click', openCart);
+        document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+        cartBackdrop.addEventListener('click', closeCart);
+
+        // Admin Modal Toggle
+        const adminModal = document.getElementById('admin-modal');
+        document.getElementById('open-admin-btn').addEventListener('click', () => {
+            adminModal.classList.remove('hidden');
+            adminModal.classList.add('flex');
+        });
+        document.getElementById('close-admin-btn').addEventListener('click', () => {
+            adminModal.classList.add('hidden');
+            adminModal.classList.remove('flex');
+        });
+
+        // Image Upload Compression to Data URL
+        document.getElementById('prod-image-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 700;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxW) {
+                        h = Math.round((h * maxW) / w);
+                        w = maxW;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    uploadedImageDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('image-preview').src = uploadedImageDataUrl;
+                    document.getElementById('image-preview-wrap').classList.remove('hidden');
+                    document.getElementById('upload-label').textContent = 'تم اختيار الصورة ✓';
+                    document.getElementById('prod-image-url').value = '';
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('clear-image-btn').addEventListener('click', () => {
+            uploadedImageDataUrl = '';
+            document.getElementById('prod-image-file').value = '';
+            document.getElementById('prod-image-url').value = '';
+            document.getElementById('image-preview-wrap').classList.add('hidden');
+            document.getElementById('upload-label').textContent = 'اختر صورة من الموبايل / الكمبيوتر';
+        });
+
+        // Load Product Into Edit Form
+        function loadProductIntoForm(prod) {
+            document.getElementById('edit-product-id').value = prod.id;
+            document.getElementById('form-title').textContent = 'تعديل المنتج';
+            document.getElementById('reset-form-btn').classList.remove('hidden');
+            document.getElementById('prod-name').value = prod.name || '';
+            document.getElementById('prod-category').value = prod.category || 'hoodies';
+            document.getElementById('prod-price').value = prod.price || '';
+            document.getElementById('prod-badge').value = prod.badge || '';
+            document.getElementById('prod-note').value = prod.note || '';
+
+            const sizes = Array.isArray(prod.sizes) ? prod.sizes : [];
+            document.querySelectorAll('input[name="prod-size"]').forEach(cb => {
+                cb.checked = sizes.includes(cb.value);
+            });
+
+            if (prod.imageUrl && prod.imageUrl.startsWith('data:')) {
+                uploadedImageDataUrl = prod.imageUrl;
+                document.getElementById('prod-image-url').value = '';
+                document.getElementById('image-preview').src = prod.imageUrl;
+                document.getElementById('image-preview-wrap').classList.remove('hidden');
+            } else {
+                uploadedImageDataUrl = '';
+                document.getElementById('prod-image-url').value = prod.imageUrl || '';
+                if (prod.imageUrl) {
+                    document.getElementById('image-preview').src = prod.imageUrl;
+                    document.getElementById('image-preview-wrap').classList.remove('hidden');
+                } else {
+                    document.getElementById('image-preview-wrap').classList.add('hidden');
+                }
+            }
+        }
+
+        function resetProductForm() {
+            document.getElementById('product-form').reset();
+            document.getElementById('edit-product-id').value = '';
+            document.getElementById('form-title').textContent = 'إضافة منتج جديد';
+            document.getElementById('reset-form-btn').classList.add('hidden');
+            uploadedImageDataUrl = '';
+            document.getElementById('image-preview-wrap').classList.add('hidden');
+            document.getElementById('upload-label').textContent = 'اختر صورة من الموبايل / الكمبيوتر';
+            document.querySelectorAll('input[name="prod-size"]').forEach(cb => cb.checked = true);
+        }
+        document.getElementById('reset-form-btn').addEventListener('click', resetProductForm);
+
+        // Save Product (Create / Update)
+        document.getElementById('product-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) {
+                showToast('يجب تسجيل الدخول أولاً', 'error');
+                return;
+            }
+            const btn = document.getElementById('save-product-btn');
+            btn.disabled = true;
+
+            try {
+                const editId = document.getElementById('edit-product-id').value;
+                const sizes = Array.from(document.querySelectorAll('input[name="prod-size"]:checked')).map(cb => cb.value);
+                const urlInput = document.getElementById('prod-image-url').value.trim();
+
+                const data = {
+                    name: document.getElementById('prod-name').value.trim(),
+                    category: document.getElementById('prod-category').value,
+                    price: Number(document.getElementById('prod-price').value),
+                    badge: document.getElementById('prod-badge').value.trim(),
+                    note: document.getElementById('prod-note').value.trim(),
+                    sizes: sizes.length ? sizes : ['M', 'L', 'XL'],
+                    imageUrl: uploadedImageDataUrl || urlInput || '',
+                    updatedAt: Date.now()
+                };
+
+                if (editId) {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', editId), data);
+                    showToast('تم تحديث المنتج بنجاح');
+                } else {
+                    data.createdAt = Date.now();
+                    await addDoc(productsCol, data);
+                    showToast('تمت إضافة المنتج الجديد بنجاح');
+                }
+                resetProductForm();
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء حفظ المنتج', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // Delete Product
+        async function handleDeleteProduct(id, name) {
+            const confirmed = await customConfirm('حذف المنتج', `هل أنت متأكد من حذف "${name}" نهائياً من المتجر؟`);
+            if (!confirmed) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'products', id));
+                showToast('تم حذف المنتج');
+            } catch (err) {
+                console.error(err);
+                showToast('تعذّر حذف المنتج', 'error');
+            }
+        }
+
+        // Admin Auth UI Switch
+        function updateAdminAuthUI(user) {
+            const authView = document.getElementById('admin-auth-view');
+            const dashView = document.getElementById('admin-dashboard-view');
+            const logoutBtn = document.getElementById('admin-logout-btn');
+            const statusText = document.getElementById('admin-status-text');
+
+            if (user && !user.isAnonymous) {
+                isAdminLoggedIn = true;
+                authView.classList.add('hidden');
+                dashView.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+                statusText.textContent = `متصل: ${user.email || 'مدير المتجر'}`;
+            } else {
+                isAdminLoggedIn = false;
+                authView.classList.remove('hidden');
+                dashView.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+                statusText.textContent = 'تحكم كامل بالمنتجات مباشرة';
+            }
+        }
+
+        // Admin Email/Password Login
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('admin-email').value.trim();
+            const pass = document.getElementById('admin-password').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                showToast('تم تسجيل الدخول إلى لوحة الإدارة');
+            } catch (err) {
+                console.error(err);
+                showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة', 'error');
+            }
+        });
+
+        // Admin Google Login
+        document.getElementById('admin-google-btn').addEventListener('click', async () => {
+            try {
+                const provider = new GoogleAuthProvider();
+                await signInWithPopup(auth, provider);
+                showToast('تم تسجيل الدخول بحساب Google');
+            } catch (err) {
+                console.error(err);
+                showToast('تعذّر تسجيل الدخول بحساب Google', 'error');
+            }
+        });
+
+        // Admin Logout
+        document.getElementById('admin-logout-btn').addEventListener('click', async () => {
+            await signOut(auth);
+            await signInAnonymously(auth);
+            showToast('تم تسجيل الخروج', 'info');
+        });
+
+        // Seed Initial Products if DB is Empty
+        async function seedDefaultProductsIfNeeded() {
+            if (seededOnce || !auth.currentUser) return;
+            seededOnce = true;
+            try {
+                for (const item of DEFAULT_PRODUCTS) {
+                    await addDoc(productsCol, item);
+                }
+            } catch (e) {
+                console.error('Seed error:', e);
+            }
+        }
+
+        // Subscribe to Real-time Firestore Products
+        let unsubscribeProducts = null;
+        function startProductsListener() {
+            if (unsubscribeProducts) unsubscribeProducts();
+            if (!auth.currentUser) return;
+
+            unsubscribeProducts = onSnapshot(
+                productsCol,
+                (snapshot) => {
+                    const items = [];
+                    snapshot.forEach(d => items.push({ id: d.id, ...d.data() }));
+                    // Sort in JS memory (newest first)
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                    if (items.length === 0 && !seededOnce) {
+                        seedDefaultProductsIfNeeded();
+                    }
+
+                    allProducts = items;
+                    renderProducts();
+                    renderAdminProducts();
+                },
+                (error) => {
+                    console.error('Firestore error:', error);
+                    document.getElementById('products-loading').classList.add('hidden');
+                    showToast('تعذّر الاتصال بقاعدة البيانات', 'error');
+                }
+            );
+        }
+
+        // Initial Auth Bootstrapping (Auth First Rule)
+        async function initApp() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) {
+                console.error('Initial auth error:', e);
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                currentUser = user;
+                updateAdminAuthUI(user);
+                if (user) {
+                    startProductsListener();
+                }
+            });
+
+            updateCartUI();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
+```
